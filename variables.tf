@@ -81,10 +81,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.palo_alto_next_generation_firewall_virtual_network_panoramas : (
-        can(regex("^[a-zA-Z0-9-]{1,128}$", v.name))
+        (can(regex("^[a-zA-Z0-9-]{1,128}$", v.name))) && (!can(regex("^-|-$", v.name)))
       )
     ])
-    error_message = "[from paloAltoNameValidation: must match ^[a-zA-Z0-9-]{1,128}$]"
+    error_message = "all of: may only contain alphanumeric characters and dashes, and must be between 1 and 128 characters in length; cannot start or end with a `-`"
   }
   validation {
     condition = alltrue([
@@ -129,6 +129,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.palo_alto_next_generation_firewall_virtual_network_panoramas : (
+        can(base64decode(v.panorama_base64_config))
+      )
+    ])
+    error_message = "must be valid base64"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_panoramas : (
         alltrue([for x in v.network_profile.public_ip_address_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])
       )
     ])
@@ -169,10 +177,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.palo_alto_next_generation_firewall_virtual_network_panoramas : (
-        v.destination_nat == null || alltrue([for item in v.destination_nat : (can(regex("^[a-zA-Z0-9-]{1,128}$", item.name)))])
+        v.destination_nat == null || alltrue([for item in v.destination_nat : ((can(regex("^[a-zA-Z0-9-]{1,128}$", item.name))) && (!can(regex("^-|-$", item.name))))])
       )
     ])
-    error_message = "[from paloAltoNameValidation: must match ^[a-zA-Z0-9-]{1,128}$]"
+    error_message = "all of: may only contain alphanumeric characters and dashes, and must be between 1 and 128 characters in length; cannot start or end with a `-`"
   }
   validation {
     condition = alltrue([
@@ -230,6 +238,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 13 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
